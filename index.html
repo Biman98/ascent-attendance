@@ -263,7 +263,7 @@ else if(mode==='staff'&&sStep==='mark'&&selE&&created[selE.id]&&(staffTab==='att
 }
 
 /* ===================== SALARY ADJUSTMENTS =====================
-   adjustments doc: fine, paid, paidDate, paidAmount, coreSalary, corePaid, perfBonus, perfBonusPaid ...
+   adjustments doc: fine, paid, paidDate, paidAmount, coreSalary (=Management Bonus), corePaid, perfBonus, perfBonusPaid ...
    extras: [{id,title,amount,paid,paidDate,inSalary}]  <- OT / Bonus list (title soho)
      paid     = alada (separately) pay kora hoyeche
      inSalary = "Mark Salary Paid" korar somoy salary-r sathe pay hoyeche
@@ -613,10 +613,10 @@ if(prevSc.fine>0)h+=bdRow('Fine','-₹'+fmtINR(prevSc.fine),'#ff6b6b');
 h+='</div>';
 }
 h+='</div>';
-// Core Team Extra Salary (core member-der jonno)
-if(selE.isCore&&prevCoreSal>0){
-h+='<div style="padding:14px 16px;border-radius:14px;background:#a78bfa15;border:1px solid #a78bfa44;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">⭐</span><span style="color:#a78bfa;font-size:14px;font-weight:700">Core Team Extra Salary</span></div><div style="display:flex;align-items:center;gap:8px"><span style="color:#e6edf3;font-size:20px;font-weight:700;font-family:Playfair Display,serif">₹'+fmtINR(prevCoreSal)+'</span><span style="font-size:16px">'+(prevCorePaid?'✅':'⏳')+'</span></div></div>';
-h+='<div style="padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#10b98115,#a78bfa08);border:2px solid #10b98144;text-align:center;margin-bottom:12px"><div style="color:#7d8590;font-size:11px;margin-bottom:4px">'+mn[prevPaidMonth]+' '+prevPaidYear+' — TOTAL</div><div style="color:#00d4aa;font-size:30px;font-weight:700;font-family:Playfair Display,serif">₹'+fmtINR(totalPaid)+'</div><div style="color:#7d8590;font-size:11px;margin-top:4px">Main ₹'+fmtINR(mainAmt)+' + Core ₹'+fmtINR(prevCoreSal)+'</div></div>';
+// Management Bonus (sob staff)
+if(prevCoreSal>0){
+h+='<div style="padding:14px 16px;border-radius:14px;background:#a78bfa15;border:1px solid #a78bfa44;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">👔</span><span style="color:#a78bfa;font-size:14px;font-weight:700">Management Bonus</span></div><div style="display:flex;align-items:center;gap:8px"><span style="color:#e6edf3;font-size:20px;font-weight:700;font-family:Playfair Display,serif">₹'+fmtINR(prevCoreSal)+'</span><span style="font-size:16px">'+(prevCorePaid?'✅':'⏳')+'</span></div></div>';
+h+='<div style="padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#10b98115,#a78bfa08);border:2px solid #10b98144;text-align:center;margin-bottom:12px"><div style="color:#7d8590;font-size:11px;margin-bottom:4px">'+mn[prevPaidMonth]+' '+prevPaidYear+' — TOTAL</div><div style="color:#00d4aa;font-size:30px;font-weight:700;font-family:Playfair Display,serif">₹'+fmtINR(totalPaid)+'</div><div style="color:#7d8590;font-size:11px;margin-top:4px">Main ₹'+fmtINR(mainAmt)+' + Mgmt Bonus ₹'+fmtINR(prevCoreSal)+'</div></div>';
 }
 }
 // === SALARY HISTORY ===
@@ -842,7 +842,7 @@ sundays:sun,totalDays:totalDays,perDay:perDayRate,monthlySal:monthlySal};
 function salMoney(e,sc,adj){
 adj=adj||{};
 var isPaid=!!adj.paid;
-var core=e.isCore?(parseFloat(adj.coreSalary)||0):0,corePaid=!!adj.corePaid;
+var core=parseFloat(adj.coreSalary)||0,corePaid=!!adj.corePaid;
 var perf=parseFloat(adj.perfBonus)||0,perfPaid=!!adj.perfBonusPaid;
 var inSal=0,pending=0;
 for(var i=0;i<sc.extras.length;i++){var x=sc.extras[i];if(x.paid)continue;if(isPaid&&x.inSalary)inSal+=x.amount;else pending+=x.amount;}
@@ -878,7 +878,7 @@ if(mo.core>0||sc.extrasTotal>0||mo.perf>0){
 h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border-radius:8px;background:#0c1117">';
 h+=salChip('#00d4aa','Salary ₹'+fmtINR(Math.max(0,sc.base-sc.fine)),mo.isPaid);
 if(sc.extrasTotal>0)h+=salChip('#fbbf24','OT/Bonus ₹'+fmtINR(sc.extrasTotal),mo.pendingExtras===0);
-if(mo.core>0)h+=salChip('#a78bfa','Core ₹'+fmtINR(mo.core),mo.corePaid);
+if(mo.core>0)h+=salChip('#a78bfa','Mgmt Bonus ₹'+fmtINR(mo.core),mo.corePaid);
 if(mo.perf>0)h+=salChip('#f472b6','Perf. Bonus ₹'+fmtINR(mo.perf),mo.perfPaid);
 h+='</div>';
 }
@@ -911,14 +911,14 @@ h+='<div style="display:flex;gap:6px"><button data-eid="'+id+'" class="payPerf b
 if(mo.perfPaid)h+='<div style="text-align:center;color:#f472b6;font-size:11px;margin-top:4px">✅ Bonus paid on '+escHtml(adj.perfBonusPaidDate||'')+'</div>';
 }
 h+='</div>';
-// CORE TEAM EXTRA SALARY
-if(e.isCore){
-h+='<div style="margin-top:8px;padding:10px;border-radius:10px;background:#a78bfa11;border:1px solid #a78bfa33"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span style="font-size:14px">⭐</span><span style="color:#a78bfa;font-size:13px;font-weight:700">Core Team Extra Salary</span></div>';
-h+='<div style="display:flex;gap:6px;margin-bottom:6px"><div style="flex:1;display:flex;align-items:center;gap:4px"><span style="color:#a78bfa;font-size:12px">₹</span><input data-eid="'+id+'" class="coreIn" type="number" placeholder="0" value="'+mo.core+'" style="margin:0;padding:8px;font-size:13px"></div><button data-eid="'+id+'" class="saveCore btn" style="padding:8px;font-size:12px;width:auto;background:#a78bfa;color:#0c1117;border:none">💾 Save</button></div>';
-h+='<div style="display:flex;gap:6px"><button data-eid="'+id+'" class="payCore btn '+(mo.corePaid?'bs':'bp')+'" style="padding:8px;font-size:12px;background:'+(mo.corePaid?'transparent':'#a78bfa')+';color:'+(mo.corePaid?'#a78bfa':'#0c1117')+';border:'+(mo.corePaid?'1px solid #a78bfa':'none')+'">'+(mo.corePaid?'✅ Core ₹'+fmtINR(mo.core)+' Paid — Undo':'💎 Pay Core ₹'+fmtINR(mo.core))+'</button></div>';
-if(mo.corePaid)h+='<div style="text-align:center;color:#a78bfa;font-size:11px;margin-top:4px">✅ Core salary paid on '+escHtml(adj.corePaidDate||'')+'</div>';
-h+='</div>';
+// MANAGEMENT BONUS (all staff)
+h+='<div style="margin-top:8px;padding:10px;border-radius:10px;background:#a78bfa11;border:1px solid #a78bfa33"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span style="font-size:14px">👔</span><span style="color:#a78bfa;font-size:13px;font-weight:700">Management Bonus</span></div>';
+h+='<div style="display:flex;gap:6px;margin-bottom:6px"><div style="flex:1;display:flex;align-items:center;gap:4px"><span style="color:#a78bfa;font-size:12px">₹</span><input data-eid="'+id+'" class="coreIn" type="number" placeholder="0" value="'+(mo.core||'')+'" style="margin:0;padding:8px;font-size:13px"></div><button data-eid="'+id+'" class="saveCore btn" style="padding:8px;font-size:12px;width:auto;background:#a78bfa;color:#0c1117;border:none">💾 Save</button></div>';
+if(mo.core>0){
+h+='<div style="display:flex;gap:6px"><button data-eid="'+id+'" class="payCore btn '+(mo.corePaid?'bs':'bp')+'" style="padding:8px;font-size:12px;background:'+(mo.corePaid?'transparent':'#a78bfa')+';color:'+(mo.corePaid?'#a78bfa':'#0c1117')+';border:'+(mo.corePaid?'1px solid #a78bfa':'none')+'">'+(mo.corePaid?'✅ Mgmt Bonus ₹'+fmtINR(mo.core)+' Paid — Undo':'💎 Pay Mgmt Bonus ₹'+fmtINR(mo.core))+'</button></div>';
+if(mo.corePaid)h+='<div style="text-align:center;color:#a78bfa;font-size:11px;margin-top:4px">✅ Management bonus paid on '+escHtml(adj.corePaidDate||'')+'</div>';
 }
+h+='</div>';
 h+='</div>';
 return h;
 }
@@ -942,11 +942,12 @@ function openSalarySlip(emp,y,m){
 var sc=calcSal(emp,y,m);
 var slipAdj=ADJ[emp.id+'_'+y+'_'+m]||{};
 var slipBonus=parseFloat(slipAdj.perfBonus)||0;
+var slipMgmt=parseFloat(slipAdj.coreSalary)||0;
 var isMonthly=emp.salaryType==='monthly';
 var perD=isMonthly?Math.round((sc.monthlySal||emp.salary)/30):(sc.perDay||emp.dailyRate);
 var absDeduct=isMonthly?(sc.absent*perD)+(sc.half*Math.round(perD/2)):0;
 /* OT/Bonus shudhu EARNINGS-e; deduction-e shudhu Fine */
-var grossEarn=sc.base+sc.extrasTotal+slipBonus;
+var grossEarn=sc.base+sc.extrasTotal+slipBonus+slipMgmt;
 var totalDeduct=sc.fine;
 var netPay=Math.max(0,grossEarn-totalDeduct);
 var genDate=new Date();
@@ -1002,6 +1003,7 @@ doc2+='<table><tr><th colspan="2" style="text-align:center;background:#1a3c5e;co
 var earnRows=[],dedRows=[];
 earnRows.push(['Basic Pay ('+(isMonthly?'₹'+fmtINR(perD)+' × payable days':'₹'+fmtINR(perD)+' × '+sc.effective+' days')+')',sc.base]);
 for(var xi=0;xi<sc.extras.length;xi++){var x=sc.extras[xi];earnRows.push([escHtml(x.title)+(x.paid?' <span class="xnote">(paid separately)</span>':''),x.amount]);}
+if(slipMgmt>0)earnRows.push(['Management Bonus'+(slipAdj.corePaid?' <span class="xnote">(paid)</span>':''),slipMgmt]);
 if(slipBonus>0)earnRows.push(['Performance Bonus'+(slipAdj.perfBonusPaid?' <span class="xnote">(paid)</span>':''),slipBonus]);
 if(isMonthly&&absDeduct>0)dedRows.push(['Absence / Half-day Adjustment*',0]);
 if(sc.fine>0)dedRows.push(['Fine / Penalty',sc.fine]);
@@ -1151,7 +1153,7 @@ else{var sE=sortedE(),lastType='';
 for(var i=0;i<sE.length;i++){var e=sE[i];
 var curType=e.salaryType==='daily'?'daily':'monthly';
 if(curType!==lastType){h+=catHeader(curType);lastType=curType;}
-h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div style="flex:1"><div style="font-size:15px;font-weight:600;color:#e6edf3">'+e.name+(e.isCore?' <span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44;vertical-align:middle">⭐ CORE</span>':'')+'</div><div style="color:#7d8590;font-size:12px;margin-top:2px">📱 '+(e.phone||'-')+'</div><div style="color:#7d8590;font-size:12px">'+(e.salaryType==='monthly'?'₹'+e.salary+'/month':'₹'+e.dailyRate+'/day')+' | PIN: '+(e.pin||'-')+'</div></div><div style="display:flex;gap:8px"><button data-e="'+e.id+'" class="toggleCore" style="background:none;border:none;font-size:18px;cursor:pointer" title="'+(e.isCore?'Remove Core':'Mark Core')+'">'+(e.isCore?'⭐':'☆')+'</button><button data-e="'+e.id+'" class="incSal" style="background:none;border:none;font-size:18px;cursor:pointer" title="Salary increment">📈</button><button data-e="'+e.id+'" class="viewEmpBtn" style="background:none;border:none;font-size:18px;cursor:pointer" title="View month attendance">📅</button><button data-e="'+e.id+'" class="empDocsBtn" style="background:none;border:none;font-size:18px;cursor:pointer" title="Documents & Agreement">📄</button><button data-e="'+e.id+'" class="edE" style="background:none;border:none;font-size:18px;cursor:pointer">✏️</button><button data-e="'+e.id+'" class="arE" style="background:none;border:none;font-size:18px;cursor:pointer" title="Archive (kaaj chhere diyeche)">📥</button></div></div>';
+h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div style="flex:1"><div style="font-size:15px;font-weight:600;color:#e6edf3">'+e.name+'</div><div style="color:#7d8590;font-size:12px;margin-top:2px">📱 '+(e.phone||'-')+'</div><div style="color:#7d8590;font-size:12px">'+(e.salaryType==='monthly'?'₹'+e.salary+'/month':'₹'+e.dailyRate+'/day')+' | PIN: '+(e.pin||'-')+'</div></div><div style="display:flex;gap:8px"><button data-e="'+e.id+'" class="incSal" style="background:none;border:none;font-size:18px;cursor:pointer" title="Salary increment">📈</button><button data-e="'+e.id+'" class="viewEmpBtn" style="background:none;border:none;font-size:18px;cursor:pointer" title="View month attendance">📅</button><button data-e="'+e.id+'" class="empDocsBtn" style="background:none;border:none;font-size:18px;cursor:pointer" title="Documents & Agreement">📄</button><button data-e="'+e.id+'" class="edE" style="background:none;border:none;font-size:18px;cursor:pointer">✏️</button><button data-e="'+e.id+'" class="arE" style="background:none;border:none;font-size:18px;cursor:pointer" title="Archive (kaaj chhere diyeche)">📥</button></div></div>';
 }}
 /* ===== ARCHIVED STAFF (kaaj chhere diyeche) ===== */
 var arch=archivedE();
@@ -1309,23 +1311,15 @@ var empDocsBtns=document.querySelectorAll('.empDocsBtn');for(var edc=0;edc<empDo
 var incBs=document.querySelectorAll('.incSal');for(var ib=0;ib<incBs.length;ib++)incBs[ib].onclick=function(){
 var eid=this.getAttribute('data-e');showIncForm(eid);
 };
-// Toggle Core Team
-var coreBtns=document.querySelectorAll('.toggleCore');for(var cb2=0;cb2<coreBtns.length;cb2++)coreBtns[cb2].onclick=function(){
-var eid=this.getAttribute('data-e');
-var emp2=null;for(var j=0;j<E.length;j++)if(E[j].id===eid){emp2=E[j];break;}
-if(!emp2)return;
-var newCore=!emp2.isCore;
-empRef.doc(eid).update({isCore:newCore}).then(function(){emp2.isCore=newCore;showToast(newCore?'⭐ '+emp2.name+' Core Team!':'☆ '+emp2.name+' Core removed');render();});
-};
-// Save Core Salary
+// Save Management Bonus
 var saveCoreBtns=document.querySelectorAll('.saveCore');for(var sc2=0;sc2<saveCoreBtns.length;sc2++)saveCoreBtns[sc2].onclick=function(){
 var eid=this.getAttribute('data-eid');var v=parseFloat(inputVal('coreIn',eid))||0;
-adjSave(eid,{coreSalary:v},'⭐ Core salary saved: ₹'+fmtINR(v));
+adjSave(eid,{coreSalary:v},'👔 Management bonus saved: ₹'+fmtINR(v));
 };
-// Pay Core Salary / Undo
+// Pay Management Bonus / Undo
 var payCoreBtns=document.querySelectorAll('.payCore');for(var pc=0;pc<payCoreBtns.length;pc++)payCoreBtns[pc].onclick=function(){
 var eid=this.getAttribute('data-eid');var a0=curAdjOf(eid),np=!a0.corePaid;
-adjSave(eid,{corePaid:np,corePaidDate:np?fd():''},np?'💎 Core ₹'+fmtINR(a0.coreSalary||0)+' Paid!':'↩️ Core Undo!');
+adjSave(eid,{corePaid:np,corePaidDate:np?fd():''},np?'💎 Mgmt Bonus ₹'+fmtINR(a0.coreSalary||0)+' Paid!':'↩️ Mgmt Bonus Undo!');
 };
 // Save Performance Bonus
 var savePerfBtns=document.querySelectorAll('.savePerf');for(var spf=0;spf<savePerfBtns.length;spf++)savePerfBtns[spf].onclick=function(){
